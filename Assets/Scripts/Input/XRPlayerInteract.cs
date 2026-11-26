@@ -1,5 +1,4 @@
-﻿using System;
-using Interface;
+﻿using Interface;
 using Item;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -18,6 +17,11 @@ namespace Input
         [SerializeField] private LayerMask itemLayerMask;
         [SerializeField] private string rightHandControllerName;
         [SerializeField] private string rightHandName;
+        
+        /**
+         * if true use XROrigin right hand socket
+         */
+        [SerializeField] private bool useSimRightHandSocket = true;
 
         private XRPlayerInput _input;
         private XRPlayerAction _action;
@@ -175,6 +179,8 @@ namespace Input
 
         private void CheckRightHandTransform()
         {
+            if (useSimRightHandSocket) return;
+            
             if (_rightHandControllerTransform is null)
             {
                 FindRightHandAutomatically();
@@ -191,11 +197,24 @@ namespace Input
         {
             if (_rightHandControllerTransform is not null) return;
             
-            var found = GameObject.Find(rightHandControllerName) ?? GameObject.Find(rightHandName);
-            if (found is not null)
+            var target = FindInChildren(transform.parent, rightHandControllerName) ?? FindInChildren(transform.parent, rightHandName);
+            if (target is not null)
             {
-                _rightHandControllerTransform = found.transform;
+                _rightHandControllerTransform = target.transform;
             }
+        }
+        
+        private GameObject FindInChildren(Transform parent, string targetName)
+        {
+            if (parent is null || string.IsNullOrEmpty(name)) return null;
+
+            foreach (Transform child in parent)
+            {
+                if (!child.TryGetComponent<Transform>(out _)) continue;
+                if (child.name == targetName)
+                    return child.gameObject;
+            }
+            return null;
         }
     }
 }
