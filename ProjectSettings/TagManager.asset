@@ -31,6 +31,8 @@ TagManager:
   - SamplesInfoPanel
   - QDSUIToggleCheckboxRadio
   - QDSUIToggleThumbnail
+  - XR Origin
+  - TestTag
   layers:
   - Default
   - TransparentFX
