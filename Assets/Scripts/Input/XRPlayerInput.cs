@@ -1,9 +1,11 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using Assets.Scripts.Interface;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Input
 {
-    public class XRPlayerInput : MonoBehaviour
+    public class XRPlayerInput : MonoBehaviour, IVrInitializable
     {
         [Header("Input Actions")]
         [SerializeField] private InputActionReference moveAction;
@@ -28,8 +30,84 @@ namespace Input
         private bool _jumpPressed;
         private bool _actionPressed;
 
+        private InputActionAsset _inputActions;
+        private bool _isBound;
+        private readonly List<InputActionReference> _runtimeReferences = new List<InputActionReference>();
+
         private void OnEnable()
         {
+            BindAll();
+        }
+
+        private void OnDisable()
+        {
+            UnbindAll();
+        }
+
+        private void OnDestroy()
+        {
+            // 런타임에 동적으로 생성한 InputActionReference 메모리 해제
+            for (int i = 0; i < _runtimeReferences.Count; i++)
+            {
+                if (_runtimeReferences[i] != null)
+                {
+                    Destroy(_runtimeReferences[i]);
+                }
+            }
+            _runtimeReferences.Clear();
+        }
+
+        public void InitializeAfterAttach()
+        {
+            // 혹시 이미 바인딩되어 있다면 먼저 해제
+            UnbindAll();
+
+            if (_inputActions == null)
+            {
+                _inputActions = Resources.Load<InputActionAsset>("InputSystem_Actions");
+            }
+
+            if (_inputActions == null)
+            {
+                Debug.LogError("[XRPlayerInput] Resources 폴더에서 InputSystem_Actions 에셋을 찾을 수 없습니다!");
+                return;
+            }
+
+            moveAction = CreateReference("Player/Move");
+            lookAction = CreateReference("Player/Look");
+            interactAction = CreateReference("Player/Interact");
+            dropAction = CreateReference("Player/Drop");
+            crouchAction = CreateReference("Player/Crouch");
+            jumpAction = CreateReference("Player/Jump");
+            sprintAction = CreateReference("Player/Sprint");
+            actionAction = CreateReference("Player/Action");
+
+            _inputActions.Enable();
+
+            if (isActiveAndEnabled)
+            {
+                BindAll();
+            }
+        }
+
+        private InputActionReference CreateReference(string actionPath)
+        {
+            InputAction action = _inputActions.FindAction(actionPath);
+            if (action == null)
+            {
+                Debug.LogWarning($"[XRPlayerInput] InputAction을 찾지 못했습니다: {actionPath}");
+                return null;
+            }
+
+            InputActionReference reference = InputActionReference.Create(action);
+            _runtimeReferences.Add(reference);
+            return reference;
+        }
+
+        private void BindAll()
+        {
+            if (_isBound) return;
+
             Bind(moveAction, OnMove);
             Bind(lookAction, OnLook);
             Bind(interactAction, OnInteract);
@@ -38,10 +116,14 @@ namespace Input
             Bind(jumpAction, OnJump);
             Bind(sprintAction, OnSprint);
             Bind(actionAction, OnAction);
+
+            _isBound = true;
         }
 
-        private void OnDisable()
+        private void UnbindAll()
         {
+            if (!_isBound) return;
+
             Unbind(moveAction, OnMove);
             Unbind(lookAction, OnLook);
             Unbind(interactAction, OnInteract);
@@ -61,8 +143,10 @@ namespace Input
             _dropPressed = false;
             _jumpPressed = false;
             _actionPressed = false;
+
+            _isBound = false;
         }
-        
+
         private void Bind(InputActionReference reference, System.Action<InputAction.CallbackContext> callback)
         {
             if (reference == null || reference.action == null)
@@ -80,7 +164,6 @@ namespace Input
                 return;
 
             InputAction action = reference.action;
-
             action.performed -= callback;
             action.canceled -= callback;
             action.Disable();
@@ -88,9 +171,7 @@ namespace Input
 
         public void OnMove(InputAction.CallbackContext ctx)
         {
-            MoveInput = ctx.canceled
-                ? Vector2.zero
-                : ctx.ReadValue<Vector2>();
+            MoveInput = ctx.canceled ? Vector2.zero : ctx.ReadValue<Vector2>();
         }
 
         public void OnLook(InputAction.CallbackContext ctx)
@@ -102,20 +183,17 @@ namespace Input
             }
 
             LookInput = ctx.ReadValue<Vector2>();
-
             LookIsMouseDelta = ctx.control != null && ctx.control.device is Mouse;
         }
 
         public void OnInteract(InputAction.CallbackContext ctx)
         {
-            if (ctx.performed)
-                _interactPressed = true;
+            if (ctx.performed) _interactPressed = true;
         }
 
         public void OnDrop(InputAction.CallbackContext ctx)
         {
-            if (ctx.performed)
-                _dropPressed = true;
+            if (ctx.performed) _dropPressed = true;
         }
 
         public void OnCrouch(InputAction.CallbackContext ctx)
@@ -125,8 +203,7 @@ namespace Input
 
         public void OnJump(InputAction.CallbackContext ctx)
         {
-            if (ctx.performed)
-                _jumpPressed = true;
+            if (ctx.performed) _jumpPressed = true;
         }
 
         public void OnSprint(InputAction.CallbackContext ctx)
@@ -136,8 +213,7 @@ namespace Input
 
         public void OnAction(InputAction.CallbackContext ctx)
         {
-            if (ctx.performed)
-                _actionPressed = true;
+            if (ctx.performed) _actionPressed = true;
         }
 
         public bool ConsumeInteract()
@@ -170,11 +246,10 @@ namespace Input
 
         private void LateUpdate()
         {
-            // 마우스 델타는 프레임마다 새 입력을 받아야 한다.
             if (LookIsMouseDelta)
                 LookInput = Vector2.zero;
         }
-        
+
         internal static void CursorControl(CursorLockMode cursorLockMode, bool visible)
         {
             Cursor.lockState = cursorLockMode;

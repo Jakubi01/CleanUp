@@ -1,4 +1,5 @@
-﻿using Interface;
+﻿using Assets.Scripts.Interface;
+using Interface;
 using Item;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -10,7 +11,7 @@ namespace Input
      * if input => action input => held item action
      */
     
-    public class XRPlayerInteract : MonoBehaviour
+    public class XRPlayerInteract : MonoBehaviour, IVrInitializable
     {
         [SerializeField] private Transform rightHandSocket;
         [SerializeField] private Transform eyeTransform;
@@ -215,6 +216,13 @@ namespace Input
                     return child.gameObject;
             }
             return null;
+        }
+
+        public void InitializeAfterAttach()
+        {
+            rightHandSocket = transform.Find("RightHandSocket");
+            eyeTransform = transform.Find("MainCamera");
+            itemLayerMask = LayerMask.NameToLayer("Item");
         }
     }
 }

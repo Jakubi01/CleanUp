@@ -1,10 +1,11 @@
-﻿using Interface;
+﻿using Assets.Scripts.Interface;
+using Interface;
 using Item.Garbage;
 using UnityEngine;
 
 namespace Input
 {
-    public class XRPlayerAction : MonoBehaviour
+    public class XRPlayerAction : MonoBehaviour, IVrInitializable
     {
         private XRPlayerInput _input;
         private IInteractable _interactable;
@@ -40,6 +41,11 @@ namespace Input
         {
             if (ReferenceEquals(_interactable, interactable))
                 _interactable = null;
+        }
+
+        public void InitializeAfterAttach()
+        {
+            if(!_input) _input = GetComponent<XRPlayerInput>();
         }
     }
 }

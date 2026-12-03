@@ -2,6 +2,7 @@
 using Oculus.Interaction.Locomotion;
 using CharacterController = Oculus.Interaction.Locomotion.CharacterController;
 #else
+using Assets.Scripts.Interface;
 using Manager;
 using UnityEngine;
 using CharacterController = UnityEngine.CharacterController;
@@ -10,7 +11,7 @@ using CharacterController = UnityEngine.CharacterController;
 namespace Input
 {
     [RequireComponent(typeof(CharacterController))]
-    public class XRPlayerMovement : MonoBehaviour
+    public class XRPlayerMovement : MonoBehaviour, IVrInitializable
     {
         [Header("References")]
         [SerializeField] private Transform hmd;
@@ -141,6 +142,12 @@ namespace Input
             if (distance <= 0.01f) return false;
 
             return Physics.SphereCast(origin, radius, Vector3.up, out RaycastHit hit, distance);
+        }
+
+        public void InitializeAfterAttach()
+        {
+            playerInput = GetComponent<XRPlayerInput>();
+            cameraRig = transform.Find("CameraOffset");
         }
     }
 }

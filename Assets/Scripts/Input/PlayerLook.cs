@@ -1,10 +1,12 @@
-﻿using Manager;
+﻿using Assets.Scripts.Interface;
+using Manager;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.XR;
 
 namespace Input
 {
-    public class PlayerLook : MonoBehaviour
+    public class PlayerLook : MonoBehaviour, IVrInitializable
     {
         [Header("References")]
         [SerializeField] private XRPlayerInput playerInput;
@@ -66,6 +68,11 @@ namespace Input
 
             _pitch = Mathf.Clamp(_pitch, minPitch, maxPitch);
             hmd.localRotation = _initialHmdLocalRotation * Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
+        public void InitializeAfterAttach()
+        {
+            playerInput = GetComponent<XRPlayerInput>();
         }
     }
 }

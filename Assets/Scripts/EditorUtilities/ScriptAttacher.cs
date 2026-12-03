@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR;
+using Assets.Scripts.Interface;
+
 
 
 #if UNITY_EDITOR
@@ -158,6 +160,14 @@ namespace EditorUtilities
                 Component added = xrOrigin.AddComponent(componentType);
                 addedComponents.Add(added);
                 Debug.Log($"{xrOrigin.name}에 {componentType.Name} 컴포넌트를 추가했습니다.");
+            }
+
+            foreach (Component comp in addedComponents)
+            {
+                if (comp is IVrInitializable initializable)
+                {
+                    initializable.InitializeAfterAttach();
+                }
             }
 
             return addedComponents;
