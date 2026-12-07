@@ -73,7 +73,14 @@ namespace UserInterface
         private void OnQuitButtonClicked()
         {
 #if  UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
+            if (Application.isBatchMode)
+            {
+                UnityEditor.EditorApplication.Exit(0);
+            }
+            else
+            {
+                UnityEditor.EditorApplication.isPlaying = false;
+            }
 #else
             Application.Quit();
 #endif
