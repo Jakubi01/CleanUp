@@ -85,6 +85,7 @@ namespace Manager
         {
             if (typeMatchResult is null) return;
 
+            SoundManager.Instance?.PlaySfx(isTypeMatch ? SfxPlayType.CorrectItem : SfxPlayType.FailItem);
             typeMatchResult.SetText(isTypeMatch);
             typeMatchResult.ShowText();
         }

@@ -40,16 +40,19 @@ namespace UserInterface
             
             if (finalScore >= sectionSize * 2)
             {
+                SoundManager.Instance?.PlaySfx(SfxPlayType.A);
                 resultText.text = highTierMessage;
                 resultText.color = Color.green;
             }
             else if (finalScore >= sectionSize)
             {
+                SoundManager.Instance?.PlaySfx(SfxPlayType.B);
                 resultText.text = midTierMessage;
                 resultText.color = Color.darkGoldenRod;
             }
             else
             {
+                SoundManager.Instance?.PlaySfx(SfxPlayType.C);
                 resultText.text = lowTierMessage;
                 resultText.color = Color.softRed;
             }

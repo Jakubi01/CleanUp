@@ -1,6 +1,7 @@
 ﻿using Assets.Scripts.Interface;
 using Interface;
 using Item;
+using Manager;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -130,6 +131,7 @@ namespace Input
             itemBase.SetHolder(this);
             _hasItem = true;
             _action.SetItem(itemBase);
+            SoundManager.Instance?.PlaySfx(SfxPlayType.GetItem);
         }
 
         internal void OnHeldItemDestroyed(ItemBase itemBase)
@@ -176,6 +178,7 @@ namespace Input
             CurrentInteractable = null;
             _hasItem = false;
             _action?.ClearItem(droppedItem);
+            SoundManager.Instance?.PlaySfx(SfxPlayType.ThrowItem);
         }
 
         private void CheckRightHandTransform()
