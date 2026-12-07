@@ -14,12 +14,12 @@ namespace UserInterface
         [SerializeField] private TMP_Text scoreText;
         [SerializeField] private Button reTryButton;
         [SerializeField] private Button quitButton;
-        
+
         [Header("Score-based Messages (Game Clear)")]
-        [SerializeField, Multiline] private string highTierMessage = "Excellent!\nnYou're a true recycling master!";
-        [SerializeField, Multiline] private string midTierMessage = "Good job!\nYou've helped make the environment cleaner.";
-        [SerializeField, Multiline] private string lowTierMessage = "All trash collected, but...\nTry aiming for a higher score next time!";
-        
+        private const string HighTierMessage = "Excellent!\n You're a true recycling master!";
+        private const string MidTierMessage = "Good job!\n You've helped make the environment cleaner.";
+        private const string LowTierMessage = "All trash collected, but...\n Try aiming for a higher score next time!";
+
         private void Awake()
         {
             canvasGroup.alpha = 0;
@@ -41,19 +41,19 @@ namespace UserInterface
             if (finalScore >= sectionSize * 2)
             {
                 SoundManager.Instance?.PlaySfx(SfxPlayType.A);
-                resultText.text = highTierMessage;
+                resultText.text = HighTierMessage;
                 resultText.color = Color.green;
             }
             else if (finalScore >= sectionSize)
             {
                 SoundManager.Instance?.PlaySfx(SfxPlayType.B);
-                resultText.text = midTierMessage;
+                resultText.text = MidTierMessage;
                 resultText.color = Color.darkGoldenRod;
             }
             else
             {
                 SoundManager.Instance?.PlaySfx(SfxPlayType.C);
-                resultText.text = lowTierMessage;
+                resultText.text = LowTierMessage;
                 resultText.color = Color.softRed;
             }
             
@@ -64,7 +64,12 @@ namespace UserInterface
         {
             if (canvasGroup is null) return;
 
+            // lock player look
+            GameManager.Instance.gameStart = false;
             canvasGroup.alpha = 1f;
+            canvasGroup.blocksRaycasts = true;
+            Cursor.visible = true;
+            Cursor.lockState = CursorLockMode.None;
         }
 
         private void OnRetryButtonClicked()
