@@ -1,7 +1,7 @@
 ﻿using UnityEditor;
 using UnityEngine;
 
-namespace EditorUtilities
+namespace Editor
 {
     public abstract class BatchApplyPrefabs
     {

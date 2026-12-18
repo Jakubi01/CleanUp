@@ -44,6 +44,7 @@ namespace Manager
             }
             
             _cacheElemCount = _garbageCache.Count;
+            gameHUD?.UpdateRemainingItemsCountText(_cacheElemCount);
         }
 
         public void UnRegister(GarbageBase garbageBase)
@@ -51,7 +52,9 @@ namespace Manager
             if (garbageBase is null|| !_garbageCache.Contains(garbageBase)) return;
 
             _garbageCache.Remove(garbageBase);
+            _cacheElemCount = _garbageCache.Count;
             garbageBase.CompleteRemove();
+            gameHUD?.UpdateRemainingItemsCountText(_garbageCache.Count);
             ValidateList();
         }
 

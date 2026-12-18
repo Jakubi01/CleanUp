@@ -1,16 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using Assets.Scripts.Interface;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.XR;
-using Assets.Scripts.Interface;
 
-
-
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
-
-namespace EditorUtilities
+namespace Editor
 {
 
     [Serializable]

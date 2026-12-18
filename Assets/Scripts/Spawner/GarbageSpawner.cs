@@ -37,6 +37,11 @@ namespace Spawner
         {
             if (garbagePrefabs.Count <= 0) return;
 
+            var spawnBounds = new Bounds(
+                transform.position + Vector3.up * (maxHeight * 0.5f),
+                new Vector3(radius * 2f, maxHeight, radius * 2f)
+            );
+
             foreach (var t in garbagePrefabs)
             {
                 var offset = Random.insideUnitSphere * radius;
@@ -50,11 +55,38 @@ namespace Spawner
                     var spawned = Instantiate(t, upPosition, Quaternion.identity);
                     spawned.transform.SetParent(transform);
                     spawned.transform.localScale = Vector3.one * 2f;
+                    spawned.owner = this;
+
+                    Physics.SyncTransforms();
+
+                    if (!spawnBounds.Contains(spawned.transform.position))
+                    {
+                        Debug.LogWarning($"[GarbageSpawner] Out of bounds on spawn: {spawned.name} at {spawned.transform.position}", spawned);
+                        Destroy(spawned.gameObject);
+                        continue;
+                    }
+
                     _spawnedGarbageCache.Add(spawned);
                 }
             }
 
             GameManager.Instance.Register(_spawnedGarbageCache);
+        }
+
+        public void HandleGarbageOutOfBounds(GarbageBase garbage)
+        {
+            if (garbage == null) return;
+
+            _spawnedGarbageCache.Remove(garbage);
+
+            if (GameManager.Instance != null)
+            {
+                GameManager.Instance.UnRegister(garbage);
+            }
+            else
+            {
+                garbage.CompleteRemove();
+            }
         }
 
 #if UNITY_EDITOR

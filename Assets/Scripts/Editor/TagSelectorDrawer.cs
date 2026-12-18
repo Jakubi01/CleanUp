@@ -2,8 +2,7 @@
 using UnityEditor;
 using UnityEngine;
 
-
-namespace EditorUtilities
+namespace Editor
 {
     [CustomPropertyDrawer(typeof(TagSelectorAttribute))]
     public class TagSelectorDrawer : PropertyDrawer
